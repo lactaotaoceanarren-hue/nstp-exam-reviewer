@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100-Item Practice Quiz: NSTP Exam Reviewer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --error: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(160deg, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+
+    .filter-bar label {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .filter-bar select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.95rem;
+      max-width: 100%;
+    }
+
+    .score-banner {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+      text-align: center;
+    }
+
+    .score-banner.visible {
+      display: block;
+    }
+
+    .score-banner h2 {
+      font-size: 1.4rem;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .topic-heading {
+      margin: 2.2rem 0 1rem;
+      font-size: 1.2rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .question-text {
+      font-weight: 600;
+      margin-bottom: 0.9rem;
+      font-size: 1.02rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      cursor: pointer;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .option-label.correct {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--success);
+    }
+
+    .option-label.incorrect {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--error);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 0.8rem;
+      padding-top: 0.7rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    .explanation.visible {
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.85rem;
+      justify-content: center;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: rgba(148, 163, 184, 0.14);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>NSTP Exam Reviewer</h1>
+      <p>Interactive 100-item multiple-choice practice exam: Peace Education, Volunteerism, IED, Republic Acts &amp; Integrated Review</p>
+    </header>
+
+    <div class="filter-bar">
+      <label for="topicFilter">Filter by Section:</label>
+      <select id="topicFilter">
+        <option value="ALL">All 100 Questions</option>
+        <option value="Part I: Peace Education (Items 1-25)">Part I: Peace Education (1-25)</option>
+        <option value="Part II: Volunteerism (Items 26-50)">Part II: Volunteerism (26-50)</option>
+        <option value="Part III: IED Awareness and Safety (Items 51-70)">Part III: IED Awareness and Safety (51-70)</option>
+        <option value="Part IV: Republic Acts (Items 71-90)">Part IV: Republic Acts (71-90)</option>
+        <option value="Part V: Integrated NSTP Review (Items 91-100)">Part V: Integrated NSTP Review (91-100)</option>
+      </select>
+    </div>
+
+    <div id="scoreBanner" class="score-banner" aria-live="polite">
+      <h2 id="scoreText"></h2>
+      <p id="scoreSubtext"></p>
+    </div>
+
+    <form id="quizForm">
+      <div id="quizContainer"></div>
+
+      <div class="actions">
+        <button type="submit" id="checkBtn">Check Answers</button>
+        <button type="button" id="resetBtn" class="secondary">Reset Quiz</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      const quizData = [
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "1. What is Peace Education primarily focused on developing?",
+          "options": [
+            "A) Military tactics and combat readiness",
+            "B) Knowledge, values, attitudes, and skills that promote peace and resolve conflicts peacefully",
+            "C) Legal prosecution strategies for war crimes",
+            "D) Economic trade agreements between nations"
+          ],
+          "answer": 1,
+          "explain": "Peace Education is the process of developing knowledge, values, attitudes, and skills that promote peace, prevent violence, respect human rights, and resolve conflicts peacefully."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "2. Which type of peace refers to the absence of direct violence or war, such as a ceasefire?",
+          "options": [
+            "A) Positive peace",
+            "B) Structural peace",
+            "C) Negative peace",
+            "D) Cultural peace"
+          ],
+          "answer": 2,
+          "explain": "Negative Peace is the absence of direct violence or war, exemplified by a ceasefire or no active fighting."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "3. What characterizes positive peace?",
+          "options": [
+            "A) A temporary pause in armed conflict",
+            "B) The presence of justice, equality, cooperation, and harmony",
+            "C) Strict military enforcement of borders",
+            "D) Complete isolation of rival groups"
+          ],
+          "answer": 1,
+          "explain": "Positive Peace is the presence of justice, equality, cooperation, and harmony, such as equal opportunities and fair treatment."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "4. Unequal access to education or healthcare caused by unfair systems is an example of which type of violence?",
+          "options": [
+            "A) Direct violence",
+            "B) Verbal violence",
+            "C) Structural violence",
+            "D) Physical violence"
+          ],
+          "answer": 2,
+          "explain": "Structural violence is harm caused by unfair systems or social structures, such as unequal access to education or healthcare."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "5. Discriminatory beliefs or practices that justify or normalize violence fall under which category?",
+          "options": [
+            "A) Cultural violence",
+            "B) Direct violence",
+            "C) Psychological violence",
+            "D) Institutional violence"
+          ],
+          "answer": 0,
+          "explain": "Cultural violence refers to beliefs or practices that justify or normalize violence, such as discriminatory beliefs excusing abuse."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "6. Intimidation and humiliation that harm emotional or mental well-being are examples of:",
+          "options": [
+            "A) Verbal violence",
+            "B) Psychological violence",
+            "C) Structural violence",
+            "D) Cultural violence"
+          ],
+          "answer": 1,
+          "explain": "Psychological violence consists of actions that harm emotional or mental well-being, including intimidation and humiliation."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "7. Insults and abusive threats using words to degrade or harm are classified as:",
+          "options": [
+            "A) Psychological violence",
+            "B) Cultural violence",
+            "C) Verbal violence",
+            "D) Structural violence"
+          ],
+          "answer": 2,
+          "explain": "Verbal violence is the use of words to threaten, degrade, or harm, such as insults and abusive threats."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "8. Which Peace Education value means respecting differences in beliefs, culture, and opinions?",
+          "options": [
+            "A) Tolerance",
+            "B) Reconciliation",
+            "C) Solidarity",
+            "D) Arbitration"
+          ],
+          "answer": 0,
+          "explain": "Tolerance means respecting differences in beliefs, culture, and opinions."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "9. Understanding another person's feelings and perspective describes which value?",
+          "options": [
+            "A) Justice",
+            "B) Empathy",
+            "C) Cooperation",
+            "D) Nonviolence"
+          ],
+          "answer": 1,
+          "explain": "Empathy is understanding another person's feelings and perspective."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "10. What does the value of reconciliation focus on?",
+          "options": [
+            "A) Competing for limited community resources",
+            "B) Restoring trust and relationships after conflict",
+            "C) Enforcing strict rules without discussion",
+            "D) Avoiding all forms of disagreement"
+          ],
+          "answer": 1,
+          "explain": "Reconciliation focuses on restoring trust and relationships after conflict."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "11. Which type of conflict occurs within oneself?",
+          "options": [
+            "A) Interpersonal conflict",
+            "B) Intragroup conflict",
+            "C) Intrapersonal conflict",
+            "D) Intergroup conflict"
+          ],
+          "answer": 2,
+          "explain": "Intrapersonal conflict is conflict within oneself."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "12. A disagreement between two different groups or organizations is an example of:",
+          "options": [
+            "A) Intrapersonal conflict",
+            "B) Interpersonal conflict",
+            "C) Intragroup conflict",
+            "D) Intergroup conflict"
+          ],
+          "answer": 3,
+          "explain": "Intergroup conflict is conflict between different groups."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "13. Which of the following is NOT listed as a cause of conflict?",
+          "options": [
+            "A) Miscommunication or misunderstanding",
+            "B) Competition for limited resources",
+            "C) Unmet needs or expectations",
+            "D) Shared goals and mutual trust"
+          ],
+          "answer": 3,
+          "explain": "Listed causes of conflict include miscommunication/misunderstanding, different beliefs/values/opinions, competition for limited resources, unmet needs/expectations, prejudice/discrimination, and unequal power/unfair treatment."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "14. In which conflict resolution method do parties communicate directly to reach an agreement?",
+          "options": [
+            "A) Negotiation",
+            "B) Arbitration",
+            "C) Mediation",
+            "D) Conciliation"
+          ],
+          "answer": 0,
+          "explain": "In negotiation, parties communicate directly to reach an agreement."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "15. How does mediation differ from arbitration?",
+          "options": [
+            "A) In mediation, a third party makes the final decision; in arbitration, parties decide themselves.",
+            "B) In mediation, a neutral third party facilitates discussion while parties decide; in arbitration, a third party hears both sides and makes a decision.",
+            "C) Mediation is only used in courtrooms, while arbitration is only used in schools.",
+            "D) There is no difference between the two methods."
+          ],
+          "answer": 1,
+          "explain": "Mediation uses a neutral third party to facilitate discussion while the parties decide; arbitration involves a third party hearing both sides and making a decision."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "16. Which conflict resolution method involves a third party who improves communication and may suggest solutions?",
+          "options": [
+            "A) Conciliation",
+            "B) Compromise",
+            "C) Negotiation",
+            "D) Collaboration"
+          ],
+          "answer": 0,
+          "explain": "Conciliation involves a third party who improves communication and may suggest solutions."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "17. When each party gives up part of a demand to reach a settlement, what method is being used?",
+          "options": [
+            "A) Collaboration",
+            "B) Compromise",
+            "C) Dialogue",
+            "D) Peacekeeping"
+          ],
+          "answer": 1,
+          "explain": "In compromise, each party gives up part of a demand."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "18. Which conflict resolution method aims for parties to work together toward a mutually beneficial solution?",
+          "options": [
+            "A) Compromise",
+            "B) Arbitration",
+            "C) Collaboration",
+            "D) Intragroup negotiation"
+          ],
+          "answer": 2,
+          "explain": "In collaboration, parties work together for a mutually beneficial solution."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "19. What is the very first step in conflict resolution?",
+          "options": [
+            "A) Identify shared needs and interests",
+            "B) Remain calm and ensure safety",
+            "C) Follow up on the agreement",
+            "D) Discuss possible solutions"
+          ],
+          "answer": 1,
+          "explain": "The first step in conflict resolution is to remain calm and ensure safety."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "20. Expressing feelings without blaming others is known as using:",
+          "options": [
+            "A) Clarification statements",
+            "B) I-statements",
+            "C) Conciliation prompts",
+            "D) Arbitration rules"
+          ],
+          "answer": 1,
+          "explain": "I-statements are used to express feelings without blaming."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "21. Which communication skill involves asking before making assumptions?",
+          "options": [
+            "A) Active listening",
+            "B) Clarification",
+            "C) Emotional regulation",
+            "D) Compromise"
+          ],
+          "answer": 1,
+          "explain": "Clarification is the practice of asking before making assumptions."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "22. Pausing and managing emotions before responding demonstrates:",
+          "options": [
+            "A) Emotional regulation",
+            "B) Negotiation",
+            "C) Peacebuilding",
+            "D) Solidarity"
+          ],
+          "answer": 0,
+          "explain": "Emotional regulation involves pausing and managing emotions before responding."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "23. Which term refers to long-term efforts to establish and sustain peace?",
+          "options": [
+            "A) Peacemaking",
+            "B) Peacekeeping",
+            "C) Peacebuilding",
+            "D) Conciliation"
+          ],
+          "answer": 2,
+          "explain": "Peacebuilding refers to long-term efforts to establish and sustain peace."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "24. Authorized efforts to maintain peace or monitor agreements are known as:",
+          "options": [
+            "A) Peacekeeping",
+            "B) Peacemaking",
+            "C) Peacebuilding",
+            "D) Dialogue"
+          ],
+          "answer": 0,
+          "explain": "Peacekeeping refers to authorized efforts to maintain peace or monitor agreements."
+        },
+        {
+          "topic": "Part I: Peace Education (Items 1-25)",
+          "q": "25. Which of the following is part of the role of youth in peacebuilding?",
+          "options": [
+            "A) Spreading unverified posts to raise awareness",
+            "B) Resolving disagreements through dialogue and rejecting bullying",
+            "C) Handling conflicts through physical retaliation",
+            "D) Avoiding community service programs"
+          ],
+          "answer": 1,
+          "explain": "Youth in peacebuilding resolve disagreements through dialogue, reject bullying and discrimination, promote respect and inclusion, verify social media info, join peace campaigns/community service, and report violence through proper channels."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "26. What is volunteerism?",
+          "options": [
+            "A) Mandatory labor required for employment",
+            "B) Freely chosen contribution of time, skills, effort, or resources for the common good without financial gain as the primary motivation",
+            "C) Paid community work funded by private corporations",
+            "D) Short-term internships required for graduation credits"
+          ],
+          "answer": 1,
+          "explain": "Volunteerism is the freely chosen contribution of time, skills, effort, or resources to help others and support the common good, where financial gain is not the primary motivation."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "27. Which principle of volunteerism means participation is voluntary and not forced?",
+          "options": [
+            "A) Service",
+            "B) Common good",
+            "C) Free will",
+            "D) Responsibility"
+          ],
+          "answer": 2,
+          "explain": "Free will means participation is voluntary, not forced."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "28. Which Filipino value emphasizes unity and mutual assistance?",
+          "options": [
+            "A) Malasakit",
+            "B) Bayanihan",
+            "C) Pakikipagkapwa",
+            "D) Pagkakaisa"
+          ],
+          "answer": 1,
+          "explain": "Bayanihan means unity and mutual assistance."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "29. Genuine concern for others is the meaning of which Filipino value?",
+          "options": [
+            "A) Bayanihan",
+            "B) Malasakit",
+            "C) Pagkakaisa",
+            "D) Arbitration"
+          ],
+          "answer": 1,
+          "explain": "Malasakit means genuine concern for others."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "30. Recognizing others as fellow human beings deserving respect refers to:",
+          "options": [
+            "A) Pakikipagkapwa",
+            "B) Bayanihan",
+            "C) Malasakit",
+            "D) Compromise"
+          ],
+          "answer": 0,
+          "explain": "Pakikipagkapwa means recognizing others as fellow human beings deserving respect."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "31. Tutoring, reading support, and literacy programs fall under which volunteer activity area?",
+          "options": [
+            "A) Environment",
+            "B) Education",
+            "C) Health",
+            "D) Advocacy"
+          ],
+          "answer": 1,
+          "explain": "Education volunteer activities include tutoring, reading support, and literacy."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "32. Tree planting, cleanups, and waste segregation belong to which volunteer area?",
+          "options": [
+            "A) Social welfare",
+            "B) Community development",
+            "C) Environment",
+            "D) Disaster preparedness"
+          ],
+          "answer": 2,
+          "explain": "Environment volunteer activities include tree planting, cleanups, and waste segregation."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "33. Anti-bullying and human-rights campaigns are examples of:",
+          "options": [
+            "A) Advocacy",
+            "B) Health",
+            "C) Employment",
+            "D) Charity"
+          ],
+          "answer": 0,
+          "explain": "Advocacy includes anti-bullying and human-rights campaigns."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "34. Which of the following is a benefit of volunteerism to the community?",
+          "options": [
+            "A) Higher salary packages for volunteers",
+            "B) Support for community needs, social connection, and local resilience",
+            "C) Guaranteed job promotion",
+            "D) Exemption from civic duties"
+          ],
+          "answer": 1,
+          "explain": "Community benefits include support for community needs, social connection and trust, participation and shared responsibility, and local development and resilience."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "35. Which of the following is a benefit of volunteerism to the volunteer?",
+          "options": [
+            "A) Leadership, teamwork, communication skills, and sense of purpose",
+            "B) Financial profit as the primary return",
+            "C) Authority to bypass safety procedures",
+            "D) Automatic legal immunity"
+          ],
+          "answer": 0,
+          "explain": "Volunteer benefits include leadership, teamwork, communication skills, empathy and civic awareness, experience and personal growth, and a sense of purpose."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "36. Which of the following is NOT listed as a volunteer responsibility?",
+          "options": [
+            "A) Protecting beneficiaries' privacy and dignity",
+            "B) Following instructions and safety procedures",
+            "C) Ignoring problems to avoid conflict",
+            "D) Cooperating with team members"
+          ],
+          "answer": 2,
+          "explain": "Volunteers are responsible for reporting problems honestly, being punctual/reliable/respectful, following instructions/safety rules, protecting privacy/dignity, using resources responsibly, cooperating, and avoiding discrimination/harmful conduct."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "37. Which volunteer ethics principle means honesty and transparency?",
+          "options": [
+            "A) Integrity",
+            "B) Confidentiality",
+            "C) Sustainability",
+            "D) Non-discrimination"
+          ],
+          "answer": 0,
+          "explain": "Integrity means honesty and transparency."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "38. Protecting private information is the core of which ethical principle?",
+          "options": [
+            "A) Accountability",
+            "B) Confidentiality",
+            "C) Integrity",
+            "D) Service"
+          ],
+          "answer": 1,
+          "explain": "Confidentiality means protecting private information."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "39. Accepting responsibility for one's actions describes:",
+          "options": [
+            "A) Accountability",
+            "B) Sustainability",
+            "C) Charity",
+            "D) Advocacy"
+          ],
+          "answer": 0,
+          "explain": "Accountability means accepting responsibility for actions."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "40. Avoiding actions that put people at risk corresponds to which ethical principle?",
+          "options": [
+            "A) Do no harm",
+            "B) Respect",
+            "C) Free will",
+            "D) Civic duty"
+          ],
+          "answer": 0,
+          "explain": "Do no harm means avoiding actions that put people at risk."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "41. Which ethical principle focuses on supporting lasting positive outcomes?",
+          "options": [
+            "A) Sustainability",
+            "B) Integrity",
+            "C) Charity",
+            "D) Peacekeeping"
+          ],
+          "answer": 0,
+          "explain": "Sustainability in volunteer ethics means supporting lasting positive outcomes."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "42. How does employment differ from volunteerism?",
+          "options": [
+            "A) Employment is always unpaid, while volunteerism is paid.",
+            "B) Employment is work primarily in exchange for compensation, while volunteerism is freely chosen service for community benefit.",
+            "C) Employment has no rules or schedules.",
+            "D) Volunteerism requires a formal salary contract."
+          ],
+          "answer": 1,
+          "explain": "Employment is work primarily in exchange for compensation, whereas volunteerism is freely chosen service for community benefit."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "43. What is the difference between charity and advocacy?",
+          "options": [
+            "A) Charity involves giving assistance, goods, or resources; advocacy involves promoting a cause or change.",
+            "B) Charity is a legal mandate; advocacy is a financial investment.",
+            "C) Charity only applies to schools; advocacy only applies to government agencies.",
+            "D) There is no distinction between them."
+          ],
+          "answer": 0,
+          "explain": "Charity is giving assistance, goods, or resources, while advocacy is promoting a cause or change."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "44. In the Community Project Cycle, what happens during the Assessment stage?",
+          "options": [
+            "A) Carrying out the planned activity",
+            "B) Identifying needs, strengths, and priorities",
+            "C) Checking progress and addressing concerns",
+            "D) Planning follow-up and continued participation"
+          ],
+          "answer": 1,
+          "explain": "Assessment involves identifying needs, strengths, and priorities."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "45. Setting goals, tasks, schedule, resources, and roles occurs in which stage of the Community Project Cycle?",
+          "options": [
+            "A) Preparation",
+            "B) Planning",
+            "C) Implementation",
+            "D) Evaluation"
+          ],
+          "answer": 1,
+          "explain": "Planning involves setting goals, tasks, schedule, resources, and roles."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "46. Coordinating, obtaining permission, and planning safety are part of which stage?",
+          "options": [
+            "A) Preparation",
+            "B) Monitoring",
+            "C) Evaluation",
+            "D) Assessment"
+          ],
+          "answer": 0,
+          "explain": "Preparation involves coordinating, obtaining permission, and planning safety."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "47. Assessing results and lessons learned happens during which stage?",
+          "options": [
+            "A) Monitoring",
+            "B) Evaluation",
+            "C) Implementation",
+            "D) Planning"
+          ],
+          "answer": 1,
+          "explain": "Evaluation assesses results and lessons."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "48. Concern for others without expecting personal reward is defined as:",
+          "options": [
+            "A) Altruism",
+            "B) Civic consciousness",
+            "C) Stakeholder engagement",
+            "D) Arbitration"
+          ],
+          "answer": 0,
+          "explain": "Altruism is concern for others without expecting personal reward."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "49. Who is a "stakeholder" in a community project?",
+          "options": [
+            "A) Only the person who donates money",
+            "B) Any person or group affected by or involved in a project",
+            "C) Only government officials",
+            "D) Only the project evaluator"
+          ],
+          "answer": 1,
+          "explain": "A stakeholder is a person or group affected by or involved in a project."
+        },
+        {
+          "topic": "Part II: Volunteerism (Items 26-50)",
+          "q": "50. What is "service learning"?",
+          "options": [
+            "A) Working for free without reflecting on the experience",
+            "B) Learning through service and reflection",
+            "C) Taking an exam after a lecture",
+            "D) Donating goods without visiting the community"
+          ],
+          "answer": 1,
+          "explain": "Service learning is learning through service and reflection."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "51. What does IED stand for?",
+          "options": [
+            "A) International Explosive Device",
+            "B) Improvised Explosive Device",
+            "C) Internal Emergency Detonator",
+            "D) Integrated Explosive Defense"
+          ],
+          "answer": 1,
+          "explain": "IED stands for Improvised Explosive Device."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "52. Which of the following is a general characteristic of an IED?",
+          "options": [
+            "A) It is always factory-made and clearly labeled.",
+            "B) It may be improvised, concealed, or disguised, and is unpredictable and dangerous.",
+            "C) It is safe to move if wrapped in cloth.",
+            "D) It can be safely inspected by untrained bystanders."
+          ],
+          "answer": 1,
+          "explain": "IEDs may be improvised/unconventional, concealed/disguised, unpredictable, and extremely dangerous, causing blast injuries, fire, fragments, and structural damage."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "53. Who should assess and handle a suspected IED?",
+          "options": [
+            "A) NSTP student leaders",
+            "B) Curious passersby",
+            "C) Trained authorities",
+            "D) Anyone wearing gloves"
+          ],
+          "answer": 2,
+          "explain": "A suspected IED must be assessed and handled only by trained authorities."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "54. Which of the following is a possible warning sign of a suspicious object/IED?",
+          "options": [
+            "A) A labeled textbook left on a study desk",
+            "B) Unexplained wires or attachments, or an item deliberately concealed in a suspicious place",
+            "C) A standard school backpack belonging to a classmate",
+            "D) A closed water bottle in a cafeteria"
+          ],
+          "answer": 1,
+          "explain": "Possible warning signs include an object unusual for its location, unexplained wires or attachments, unusual packaging/leakage/odor/sound, or an item deliberately concealed or left in a suspicious place."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "55. If you notice warning signs on an object, what does that automatically mean?",
+          "options": [
+            "A) It is 100% confirmed to be an active bomb.",
+            "B) Warning signs do not confirm that an object is an IED, but you must never approach or investigate it.",
+            "C) You should open it carefully to check inside.",
+            "D) You should kick it away from people."
+          ],
+          "answer": 1,
+          "explain": "Warning signs do not confirm that an object is an IED, and you must never approach or investigate it."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "56. What is the correct core response sequence for a suspected IED?",
+          "options": [
+            "A) Inspect • Move • Post online",
+            "B) Do not touch • Move away • Report",
+            "C) Cover with sand • Wait • Touch lightly",
+            "D) Move closer • Take photos • Warn"
+          ],
+          "answer": 1,
+          "explain": "The core response is DO NOT TOUCH • MOVE AWAY • REPORT (along with warning others and following official instructions)."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "57. During the "Move away" step, what should you do?",
+          "options": [
+            "A) Run frantically while shouting",
+            "B) Leave calmly and keep a safe distance",
+            "C) Walk right past the object to see the other side",
+            "D) Stay beside it to guard it"
+          ],
+          "answer": 1,
+          "explain": "Moving away means leaving calmly and keeping a safe distance."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "58. When should you return to an area where a suspicious object was spotted?",
+          "options": [
+            "A) After 10 minutes of quiet",
+            "B) Once you take a picture of it",
+            "C) Never return until cleared by official authorities",
+            "D) As soon as a crowd gathers"
+          ],
+          "answer": 2,
+          "explain": "You should follow official instructions and not return until cleared."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "59. Which piece of information is important to report about a suspicious object?",
+          "options": [
+            "A) The brand of your phone",
+            "B) Location or nearest landmark, description observed from a safe distance, time noticed, and immediate danger if known",
+            "C) Your personal opinion on who planted it",
+            "D) Rumors heard from social media"
+          ],
+          "answer": 1,
+          "explain": "Information to report includes location or nearest landmark, description observed from a safe distance, time noticed, and immediate danger if known."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "60. What is a landmine?",
+          "options": [
+            "A) An explosive mine designed to be placed on, under, or near the ground",
+            "B) A type of fireworks used in festivals",
+            "C) A non-explosive survey marker",
+            "D) An underwater sonar device"
+          ],
+          "answer": 0,
+          "explain": "A landmine is an explosive mine designed to be placed on, under, or near the ground."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "61. What does UXO stand for?",
+          "options": [
+            "A) Unexploded Ordnance",
+            "B) Utility Explosive Operation",
+            "C) Universal X-ray Object",
+            "D) Underground X-ray Ordnance"
+          ],
+          "answer": 0,
+          "explain": "UXO stands for Unexploded Ordnance."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "62. What is an Unexploded Ordnance (UXO)?",
+          "options": [
+            "A) A device that has already safely detonated",
+            "B) Explosive ordnance that failed to function as intended",
+            "C) A training dummy with no explosive material",
+            "D) A type of fire extinguisher"
+          ],
+          "answer": 1,
+          "explain": "UXO is explosive ordnance that failed to function as intended."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "63. What is an "explosive hazard"?",
+          "options": [
+            "A) Only homemade firecrackers",
+            "B) Any item or situation that may cause explosive harm",
+            "C) Any metal object found outdoors",
+            "D) A loud sound from a vehicle"
+          ],
+          "answer": 1,
+          "explain": "An explosive hazard is any item or situation that may cause explosive harm."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "64. As an NSTP student, what should you do regarding rumors about a suspicious item?",
+          "options": [
+            "A) Share unverified posts so friends stay alert",
+            "B) Avoid spreading rumors or unverified information",
+            "C) Invent details to make the warning sound urgent",
+            "D) Post live location updates on public feeds"
+          ],
+          "answer": 1,
+          "explain": "NSTP students should avoid spreading rumors or unverified information."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "65. When should NSTP students assist during a suspicious object incident?",
+          "options": [
+            "A) By defusing the device themselves",
+            "B) Only within their training and when safe, following official instructions",
+            "C) By moving the device to a trash bin",
+            "D) By blocking emergency responders"
+          ],
+          "answer": 1,
+          "explain": "NSTP students should assist only within training and when safe, while following emergency procedures and official advisories."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "66. Which action is strictly forbidden when encountering a suspected IED?",
+          "options": [
+            "A) Contacting police or security",
+            "B) Warning others to stay away from a safe distance",
+            "C) Touching, moving, opening, kicking, or inspecting it",
+            "D) Following official instructions"
+          ],
+          "answer": 2,
+          "explain": ""Do not touch" means do not touch, move, open, kick, or inspect it."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "67. Unusual packaging, leakage, odor, or sound coming from an unattended item is considered:",
+          "options": [
+            "A) Normal everyday clutter",
+            "B) A possible warning sign",
+            "C) Proof that the item is harmless",
+            "D) A reason to lean closer and listen"
+          ],
+          "answer": 1,
+          "explain": "Unusual packaging, leakage, odor, or sound is a possible warning sign of an IED."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "68. Which step involves telling others to stay away if it is safe to do so?",
+          "options": [
+            "A) Warn",
+            "B) Inspect",
+            "C) Collect",
+            "D) Disarm"
+          ],
+          "answer": 0,
+          "explain": "The "Warn" step is telling others to stay away if safe."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "69. Why should you observe a suspicious object only from a safe distance?",
+          "options": [
+            "A) Because it can be unpredictable and cause blast injuries, fire, fragments, or structural damage",
+            "B) Because getting close makes it harder to describe",
+            "C) Because authorities prefer witnesses to stay hidden indoors",
+            "D) Because close observation ruins the object"
+          ],
+          "answer": 0,
+          "explain": "IEDs can be unpredictable and extremely dangerous, potentially causing blast injuries, fire, fragments, and structural damage."
+        },
+        {
+          "topic": "Part III: IED Awareness and Safety (Items 51-70)",
+          "q": "70. Which summary captures the essential safety rule for IEDs and explosive hazards?",
+          "options": [
+            "A) Touch lightly, move slowly, ask friends",
+            "B) Do not touch. Move away. Report. Follow authorities.",
+            "C) Investigate first, then report later",
+            "D) Cover it up and continue normal activities"
+          ],
+          "answer": 1,
+          "explain": "The reviewer's reminder states: Do not touch. Move away. Report. Follow authorities."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "71. Which Republic Act is known as the NSTP Act of 2001?",
+          "options": [
+            "A) RA 9163",
+            "B) RA 9418",
+            "C) RA 10121",
+            "D) RA 8491"
+          ],
+          "answer": 0,
+          "explain": "RA 9163 is the NSTP Act of 2001."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "72. What is the main purpose of RA 9163?",
+          "options": [
+            "A) To regulate national flag display rules",
+            "B) To establish NSTP for covered tertiary students and promote civic consciousness, patriotism, and defense preparedness",
+            "C) To govern regional autonomy in Bangsamoro",
+            "D) To define international humanitarian law crimes"
+          ],
+          "answer": 1,
+          "explain": "RA 9163 establishes NSTP for covered tertiary students and promotes civic consciousness, patriotism, and defense preparedness."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "73. Which of the following is NOT one of the three NSTP components under RA 9163?",
+          "options": [
+            "A) ROTC",
+            "B) LTS",
+            "C) CWTS",
+            "D) DRRM"
+          ],
+          "answer": 3,
+          "explain": "The three NSTP components under RA 9163 are ROTC, LTS, and CWTS."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "74. What does ROTC stand for, and what is its focus?",
+          "options": [
+            "A) Reserve Officers' Training Corps; military training and national defense preparedness",
+            "B) Regional Operations and Training Center; disaster relief logistics",
+            "C) Reserve Organizing and Teaching Corps; literacy programs",
+            "D) Rural Officers' Training Council; agricultural development"
+          ],
+          "answer": 0,
+          "explain": "ROTC stands for Reserve Officers' Training Corps and focuses on military training and national defense preparedness."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "75. Which NSTP component trains students to teach literacy and numeracy skills?",
+          "options": [
+            "A) ROTC",
+            "B) LTS (Literacy Training Service)",
+            "C) CWTS",
+            "D) BARMM"
+          ],
+          "answer": 1,
+          "explain": "LTS (Literacy Training Service) trains students to teach literacy and numeracy."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "76. Which NSTP component focuses on activities that improve community welfare, such as health, education, environment, and safety?",
+          "options": [
+            "A) ROTC",
+            "B) LTS",
+            "C) CWTS (Civic Welfare Training Service)",
+            "D) UXO"
+          ],
+          "answer": 2,
+          "explain": "CWTS (Civic Welfare Training Service) focuses on activities that improve community welfare, including health, education, environment, and safety."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "77. Which Republic Act is the Volunteer Act of 2007?",
+          "options": [
+            "A) RA 9163",
+            "B) RA 9418",
+            "C) RA 10121",
+            "D) RA 10821"
+          ],
+          "answer": 1,
+          "explain": "RA 9418 is the Volunteer Act of 2007."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "78. How does RA 9418 connect to NSTP?",
+          "options": [
+            "A) It abolishes community service in colleges.",
+            "B) It promotes volunteerism in national development and connects to NSTP through community service and civic participation.",
+            "C) It limits volunteer work to government employees only.",
+            "D) It replaces ROTC with mandatory military deployment."
+          ],
+          "answer": 1,
+          "explain": "RA 9418 promotes and strengthens volunteerism in national development and connects to NSTP through community service and civic participation."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "79. Which Republic Act is the Philippine Disaster Risk Reduction and Management Act of 2010?",
+          "options": [
+            "A) RA 8491",
+            "B) RA 9418",
+            "C) RA 10121",
+            "D) RA 9851"
+          ],
+          "answer": 2,
+          "explain": "RA 10121 is the Philippine Disaster Risk Reduction and Management Act of 2010."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "80. In RA 10121, what does "Prevention and mitigation" mean?",
+          "options": [
+            "A) Restoring and improving affected communities after a disaster",
+            "B) Avoiding or reducing disaster risks and impacts",
+            "C) Providing immediate relief during an emergency",
+            "D) Conducting post-disaster audits only"
+          ],
+          "answer": 1,
+          "explain": "Prevention and mitigation means avoiding or reducing disaster risks and impacts."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "81. Building readiness through plans, training, drills, and awareness under RA 10121 refers to:",
+          "options": [
+            "A) Preparedness",
+            "B) Response",
+            "C) Rehabilitation and recovery",
+            "D) Mitigation"
+          ],
+          "answer": 0,
+          "explain": "Preparedness means building readiness through plans, training, drills, and awareness."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "82. Providing immediate assistance during and after emergencies corresponds to which DRRM area?",
+          "options": [
+            "A) Prevention",
+            "B) Preparedness",
+            "C) Response",
+            "D) Rehabilitation"
+          ],
+          "answer": 2,
+          "explain": "Response means providing immediate assistance during and after emergencies."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "83. Restoring and improving affected communities falls under which DRRM area?",
+          "options": [
+            "A) Rehabilitation and recovery",
+            "B) Preparedness",
+            "C) Prevention",
+            "D) Mitigation"
+          ],
+          "answer": 0,
+          "explain": "Rehabilitation and recovery means restoring and improving affected communities."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "84. Which Republic Act is the Flag and Heraldic Code of the Philippines?",
+          "options": [
+            "A) RA 8491",
+            "B) RA 9163",
+            "C) RA 9851",
+            "D) RA 11054"
+          ],
+          "answer": 0,
+          "explain": "RA 8491 is the Flag and Heraldic Code of the Philippines, governing the Philippine flag and national symbols."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "85. What does RA 9851 address?",
+          "options": [
+            "A) Flag ceremonies in public schools",
+            "B) Philippine Act on Crimes Against International Humanitarian Law, Genocide, and Other Crimes Against Humanity",
+            "C) Volunteer incentives and insurance",
+            "D) Disaster evacuation shelters"
+          ],
+          "answer": 1,
+          "explain": "RA 9851 is the Philippine Act on Crimes Against International Humanitarian Law, Genocide, and Other Crimes Against Humanity."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "86. Which Republic Act provides the legal framework for the Bangsamoro Autonomous Region in Muslim Mindanao (BARMM)?",
+          "options": [
+            "A) RA 10821",
+            "B) RA 11054",
+            "C) RA 11188",
+            "D) RA 8491"
+          ],
+          "answer": 1,
+          "explain": "RA 11054 is the Organic Law for the Bangsamoro Autonomous Region in Muslim Mindanao."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "87. Which Republic Act is the Special Protection of Children in Situations of Armed Conflict Act?",
+          "options": [
+            "A) RA 11188",
+            "B) RA 10821",
+            "C) RA 10121",
+            "D) RA 9418"
+          ],
+          "answer": 0,
+          "explain": "RA 11188 is the Special Protection of Children in Situations of Armed Conflict Act."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "88. Which Republic Act is the Children's Emergency Relief and Protection Act?",
+          "options": [
+            "A) RA 11188",
+            "B) RA 10821",
+            "C) RA 9851",
+            "D) RA 8491"
+          ],
+          "answer": 1,
+          "explain": "RA 10821 is the Children's Emergency Relief and Protection Act."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "89. According to the RA Memory Table, which law matches "Disaster Risk Reduction"?",
+          "options": [
+            "A) RA 9418",
+            "B) RA 10121",
+            "C) RA 11054",
+            "D) RA 9163"
+          ],
+          "answer": 1,
+          "explain": "In the RA Memory Table, Disaster Risk Reduction corresponds to RA 10121."
+        },
+        {
+          "topic": "Part IV: Republic Acts (Items 71-90)",
+          "q": "90. According to the RA Memory Table, which law matches "Flag and National Symbols"?",
+          "options": [
+            "A) RA 8491",
+            "B) RA 9163",
+            "C) RA 10821",
+            "D) RA 11188"
+          ],
+          "answer": 0,
+          "explain": "In the RA Memory Table, Flag and National Symbols corresponds to RA 8491."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "91. Two classmates have a disagreement during a group task. What is the most appropriate action?",
+          "options": [
+            "A) Escalate the argument publicly",
+            "B) Listen, communicate respectfully, negotiate, or seek mediation",
+            "C) Ignore the task until the deadline passes",
+            "D) Force one classmate to accept all terms"
+          ],
+          "answer": 1,
+          "explain": "When classmates disagree, the appropriate action is to listen, communicate respectfully, negotiate, or seek mediation."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "92. When encountering discrimination in a school or community setting, what should you promote?",
+          "options": [
+            "A) Silence and avoidance",
+            "B) Equality, dignity, inclusion, and justice",
+            "C) Retaliatory insults",
+            "D) Exclusion of minority members"
+          ],
+          "answer": 1,
+          "explain": "When facing discrimination, promote equality, dignity, inclusion, and justice."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "93. A nearby community needs help after a local problem arises. What is the proper NSTP approach?",
+          "options": [
+            "A) Rush in without coordination or safety planning",
+            "B) Assess needs, coordinate, and volunteer responsibly",
+            "C) Demand payment before assisting",
+            "D) Focus only on personal publicity"
+          ],
+          "answer": 1,
+          "explain": "When a community needs help, assess needs, coordinate, and volunteer responsibly."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "94. You spot an unattended suspicious object with unusual wires in a public hallway. What should you do?",
+          "options": [
+            "A) Open it to see what is inside",
+            "B) Do not touch; move away; report; follow authorities",
+            "C) Kick it into a corner",
+            "D) Ask classmates to crowd around and look"
+          ],
+          "answer": 1,
+          "explain": "For a suspicious object, do not touch; move away; report; and follow authorities."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "95. During a disaster or emergency, what should take top priority?",
+          "options": [
+            "A) Prioritizing safety and following official procedures",
+            "B) Recording videos near danger zones",
+            "C) Ignoring evacuation orders",
+            "D) Spreading unconfirmed news"
+          ],
+          "answer": 0,
+          "explain": "During a disaster or emergency, prioritize safety and follow official procedures."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "96. You see an alarming, unverified post circulating online about an emergency. What is the right step?",
+          "options": [
+            "A) Share it immediately to all group chats",
+            "B) Verify information before sharing",
+            "C) Edit the caption to make it more dramatic",
+            "D) Treat it as official government instruction"
+          ],
+          "answer": 1,
+          "explain": "Before sharing an alarming unverified post, verify the information first."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "97. Which term in the Master Glossary means "Duty to contribute to society"?",
+          "options": [
+            "A) Altruism",
+            "B) Civic responsibility",
+            "C) Compromise",
+            "D) Reconciliation"
+          ],
+          "answer": 1,
+          "explain": "Civic responsibility is defined in the Master Glossary as the duty to contribute to society."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "98. Which term in the Master Glossary means "Respectful exchange of ideas"?",
+          "options": [
+            "A) Arbitration",
+            "B) Dialogue",
+            "C) UXO",
+            "D) Peacekeeping"
+          ],
+          "answer": 1,
+          "explain": "Dialogue is defined in the Master Glossary as a respectful exchange of ideas."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "99. Which statement accurately summarizes mediation vs. arbitration?",
+          "options": [
+            "A) Mediation involves a third party making a decision; arbitration uses a neutral facilitator.",
+            "B) Mediation uses a neutral facilitator; arbitration involves a third party making a decision.",
+            "C) Both require a court judge to rule on a dispute.",
+            "D) Neither involves a third party."
+          ],
+          "answer": 1,
+          "explain": "Mediation uses a neutral facilitator, whereas arbitration involves a third party making a decision."
+        },
+        {
+          "topic": "Part V: Integrated NSTP Review (Items 91-100)",
+          "q": "100. Which set correctly pairs key terms from the reviewer?",
+          "options": [
+            "A) Negative peace = presence of harmony; IED = International Explosive Device",
+            "B) Volunteerism = voluntary service for the common good; Bayanihan = mutual help",
+            "C) RA 9163 = DRRM Act; RA 10121 = NSTP Act",
+            "D) UXO = Improvised Explosive Device; LTS = military training"
+          ],
+          "answer": 1,
+          "explain": "Volunteerism is voluntary service for the common good, and bayanihan is mutual help."
+        }
+      ];
+
+      const quizContainer = document.getElementById("quizContainer");
+      const quizForm = document.getElementById("quizForm");
+      const scoreBanner = document.getElementById("scoreBanner");
+      const scoreText = document.getElementById("scoreText");
+      const scoreSubtext = document.getElementById("scoreSubtext");
+      const resetBtn = document.getElementById("resetBtn");
+      const topicFilter = document.getElementById("topicFilter");
+
+      function renderQuiz() {
+        let lastTopic = "";
+        quizContainer.innerHTML = "";
+
+        quizData.forEach(function (item, idx) {
+          if (item.topic !== lastTopic) {
+            const h2 = document.createElement("h2");
+            h2.className = "topic-heading";
+            h2.setAttribute("data-topic", item.topic);
+            h2.textContent = item.topic;
+            quizContainer.appendChild(h2);
+            lastTopic = item.topic;
+          }
+
+          const card = document.createElement("div");
+          card.className = "question-card";
+          card.setAttribute("data-index", String(idx));
+          card.setAttribute("data-topic", item.topic);
+
+          const qText = document.createElement("div");
+          qText.className = "question-text";
+          qText.textContent = item.q;
+          card.appendChild(qText);
+
+          const optionsDiv = document.createElement("div");
+          optionsDiv.className = "options";
+
+          item.options.forEach(function (opt, optIdx) {
+            const label = document.createElement("label");
+            label.className = "option-label";
+            label.setAttribute("data-opt-index", String(optIdx));
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "q" + idx;
+            radio.value = String(optIdx);
+
+            const span = document.createElement("span");
+            span.textContent = opt;
+
+            label.appendChild(radio);
+            label.appendChild(span);
+            optionsDiv.appendChild(label);
+          });
+
+          const explainDiv = document.createElement("div");
+          explainDiv.className = "explanation";
+          explainDiv.textContent = item.explain;
+
+          card.appendChild(optionsDiv);
+          card.appendChild(explainDiv);
+          quizContainer.appendChild(card);
+        });
+      }
+
+      function applyFilter() {
+        const chosen = topicFilter.value;
+        document.querySelectorAll(".topic-heading, .question-card").forEach(function (el) {
+          if (chosen === "ALL" || el.getAttribute("data-topic") === chosen) {
+            el.classList.remove("hidden");
+          } else {
+            el.classList.add("hidden");
+          }
+        });
+      }
+
+      function gradeQuiz(event) {
+        if (event) {
+          event.preventDefault();
+        }
+        let score = 0;
+        let total = 0;
+        const chosen = topicFilter.value;
+        const cards = document.querySelectorAll(".question-card");
+
+        cards.forEach(function (card) {
+          const idx = Number(card.getAttribute("data-index"));
+          const itemTopic = quizData[idx].topic;
+          const isVisible = chosen === "ALL" || itemTopic === chosen;
+          const correctIdx = quizData[idx].answer;
+          const selected = card.querySelector('input[name="q' + idx + '"]:checked');
+          const labels = card.querySelectorAll(".option-label");
+          const explain = card.querySelector(".explanation");
+
+          labels.forEach(function (lbl) {
+            lbl.classList.remove("correct", "incorrect");
+            if (Number(lbl.getAttribute("data-opt-index")) === correctIdx) {
+              lbl.classList.add("correct");
+            }
+          });
+
+          if (isVisible) {
+            total += 1;
+          }
+
+          if (selected) {
+            const chosenIdx = Number(selected.value);
+            if (chosenIdx === correctIdx) {
+              if (isVisible) score += 1;
+            } else if (labels[chosenIdx]) {
+              labels[chosenIdx].classList.add("incorrect");
+            }
+          }
+
+          if (explain) {
+            explain.classList.add("visible");
+          }
+        });
+
+        const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+        scoreText.textContent = "Score: " + score + " / " + total + " (" + pct + "%)";
+        scoreSubtext.textContent =
+          pct >= 80
+            ? "Great job! You have a strong grasp of these topics."
+            : "Good review session—check the explanations below for any missed items.";
+        scoreBanner.classList.add("visible");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      topicFilter.addEventListener("change", applyFilter);
+      quizForm.addEventListener("submit", gradeQuiz);
+
+      resetBtn.addEventListener("click", function () {
+        quizForm.reset();
+        scoreBanner.classList.remove("visible");
+        document.querySelectorAll(".option-label").forEach(function (lbl) {
+          lbl.classList.remove("correct", "incorrect");
+        });
+        document.querySelectorAll(".explanation").forEach(function (exp) {
+          exp.classList.remove("visible");
+        });
+      });
+
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
